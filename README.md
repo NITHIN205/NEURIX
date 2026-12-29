@@ -4,6 +4,8 @@ A 32-bit x86 operating system written from scratch in C and assembly. It boots
 from its own ISO into a graphical desktop with a command shell. There is no
 Linux underneath and no C library.
 
+**[Run it live in your browser](https://nithin205.github.io/NEURIX/)**
+
 ![Desktop](docs/desktop.png)
 
 ## What is inside
@@ -83,4 +85,5 @@ To rename the OS, edit `src/config.h` and the title in `iso/grub.cfg`.
 
 ## Credits
 
-Boots with GNU GRUB. Text uses Inter (SIL Open Font License) and DejaVu Sans Mono.
+Boots with GNU GRUB. Text uses Inter (SIL Open Font License) and DejaVu Sans Mono. The live
+page in `docs/` runs the OS in the v86 emulator (BSD licence) with the SeaBIOS firmware (LGPL).

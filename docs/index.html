@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaOS, live in your browser</title>
+<meta name="description" content="A 32-bit operating system written from scratch in C and assembly. Boot it right here.">
+<meta property="og:title" content="NovaOS, live in your browser">
+<meta property="og:description" content="A 32-bit operating system written from scratch in C and assembly. Boot it right here.">
+<meta property="og:image" content="desktop.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 1Q26 22 47 24Q26 26 24 47Q22 26 1 24Q22 22 24 1' fill='%23f6c177'/%3E%3C/svg%3E">
+<style>
+  :root { --ink:#0f131d; --panel:#1b2130; --line:#36405a; --text:#e6e9f0; --dim:#9aa6be; --amber:#f2a65a; }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; background:var(--ink); color:var(--text); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { width:min(1024px, 100% - 32px, (100vh - 150px) * 4 / 3); min-width:min(100% - 32px, 480px); margin:0 auto; padding:20px 0 48px; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:14px }
+  h1 { font-size:19px; line-height:1.3; margin:0; display:flex; align-items:center; gap:9px }
+  header p { margin:0; color:var(--dim); flex:1 1 220px }
+  nav { display:flex; gap:8px; flex-wrap:wrap }
+  button, .btn { font:inherit; font-weight:550; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 13px; cursor:pointer; text-decoration:none }
+  button:hover, .btn:hover { background:#2c3549 }
+  :focus-visible { outline:2px solid var(--amber); outline-offset:2px }
+  #stage { position:relative; aspect-ratio:4/3; background:#141925; border-radius:10px; overflow:hidden; box-shadow:0 0 0 1px var(--line), 0 24px 60px #0008; touch-action:none; user-select:none; -webkit-user-select:none }
+  #stage:fullscreen { border-radius:0; aspect-ratio:auto; display:grid; place-items:center; background:#000 }
+  #screen { position:absolute; inset:0; line-height:0; cursor:none }
+  #screen > div { display:none !important }
+  #screen canvas { display:block !important; width:100% !important; height:100% !important; object-fit:contain; image-rendering:auto !important }
+  #cover { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:18px; text-align:center; padding:24px; background:#141925; transition:opacity .4s }
+  #cover.gone { opacity:0; pointer-events:none }
+  #cover p { margin:0; color:var(--dim); max-width:36ch }
+  #bar { width:220px; height:4px; border-radius:2px; background:var(--line); overflow:hidden }
+  #bar i { display:block; height:100%; width:0; background:var(--amber); transition:width .2s }
+  #kbd { position:absolute; left:0; bottom:0; width:1px; height:1px; opacity:0; border:0; padding:0; font-size:16px }
+  #keys { display:none }
+  @media (pointer:coarse) { #keys { display:inline-block } }
+  section { margin-top:26px; display:grid; gap:4px 32px; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)) }
+  h2 { font-size:15px; margin:0 0 6px; grid-column:1/-1 }
+  section div { color:var(--dim); padding:7px 0; border-top:1px solid #232a3b }
+  code { font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--amber); background:var(--panel); padding:2px 7px; border-radius:5px; margin-right:6px }
+  footer { margin-top:26px; color:var(--dim); font-size:13px } footer a { color:inherit }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 1Q26 22 47 24Q26 26 24 47Q22 26 1 24Q22 22 24 1" fill="#f6c177"/></svg>NovaOS</h1>
+    <p>An operating system written from scratch in C and assembly.</p>
+    <nav>
+      <button id="keys">Keyboard</button>
+      <button id="restart">Restart</button>
+      <button id="full">Full screen</button>
+      <a class="btn" href="https://github.com/NITHIN205/NEURIX">Source code</a>
+    </nav>
+  </header>
+  <div id="stage" tabindex="0" aria-label="NovaOS screen. Click it, then type to use the terminal.">
+    <div id="screen"><div></div><canvas></canvas></div>
+    <input id="kbd" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-hidden="true">
+    <div id="cover" role="status">
+      <svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 1Q26 22 47 24Q26 26 24 47Q22 26 1 24Q22 22 24 1" fill="#f6c177"/></svg>
+      <p id="msg">Loading</p><div id="bar"><i></i></div>
+    </div>
+  </div>
+  <section>
+    <h2>Things to try</h2>
+    <div><code>info</code>See what it is running on</div>
+    <div><code>help</code>List every command</div>
+    <div><code>spawn</code>Hog the CPU, then watch System Monitor</div>
+    <div><code>crash</code>See the crash screen; any key restarts it</div>
+  </section>
+  <footer>This is the real system, not a mock-up: your browser emulates a PC and boots the same disk image you can build from the source. Emulation by <a href="https://github.com/copy/v86">v86</a>.</footer>
+</main>
+<script src="os/libv86.js"></script>
+<script>
+const $ = id => document.getElementById(id), W = 1024, H = 768;
+const stage = $('stage'), cover = $('cover'), msg = $('msg'), bar = $('bar').firstElementChild;
+const fail = t => { cover.classList.remove('gone'); msg.textContent = t; $('bar').hidden = true; };
+
+let pc, live = false, focused = false;
+if (typeof WebAssembly !== 'object' || typeof V86 !== 'function') fail('This browser cannot run the emulator. Please try a current version of Chrome, Edge, Firefox or Safari.');
+else {
+  pc = new V86({
+    wasm_path: 'os/v86.wasm', bios: { url: 'os/seabios.bin' }, vga_bios: { url: 'os/vgabios.bin' },
+    cdrom: { url: 'os/os.iso' }, memory_size: 64 << 20, vga_memory_size: 8 << 20,
+    screen_container: $('screen'), disable_mouse: true, disable_speaker: true, autostart: true,
+  });
+  pc.add_listener('download-progress', e => {
+    if (!e.lengthComputable) return;
+    bar.style.width = Math.round((e.file_index + e.loaded / e.total) / e.file_count * 100) + '%';
+  });
+  pc.add_listener('download-error', () => fail('The download did not finish. Check your connection and reload the page.'));
+  pc.add_listener('emulator-ready', () => { msg.textContent = 'Starting up'; bar.style.width = '100%';
+    const rtc = pc.v86.cpu.devices.rtc;    /* show the visitor's local time */
+    if (rtc) rtc.rtc_time -= new Date().getTimezoneOffset() * 60000;
+  });
+  /* The kernel reports on its serial port when the desktop is up. */
+  let line = '';
+  pc.add_listener('serial0-output-byte', b => {
+    const c = String.fromCharCode(b);
+    if (c !== '\n') { line += c; return; }
+    if (line.includes('desktop: ready')) { live = true; gx = W / 2; gy = H / 2; cover.classList.add('gone'); }
+    if (line.includes('PANIC')) live = false;
+    line = '';
+  });
+  pc.keyboard_set_enabled(false);
+}
+
+/* Mouse: the guest has a relative PS/2 mouse. We track where its pointer is and
+   send the difference, so it follows the visitor's pointer without capturing it. */
+let gx = W / 2, gy = H / 2, tx = gx, ty = gy, btn = [false, false, false];
+let todo = [];                            /* waypoints {x, y, btn}, clicks in order with movement */
+function place(e) {
+  const r = $('screen').getBoundingClientRect(), k = Math.min(r.width / W, r.height / H);
+  tx = Math.max(0, Math.min(W - 1, Math.round((e.clientX - r.left - (r.width - W * k) / 2) / k)));
+  ty = Math.max(0, Math.min(H - 1, Math.round((e.clientY - r.top - (r.height - H * k) / 2) / k)));
+}
+function follow() {
+  const last = todo[todo.length - 1];
+  if (last && !last.btn && !last.home) { last.x = tx; last.y = ty; } else todo.push({ x: tx, y: ty });
+  pump();
+}
+/* The emulated mouse buffers only 8 packets, so send a few and wait for the OS to read them. */
+function pump() {
+  if (!live) { todo = []; return; }
+  const buf = pc.v86.cpu.devices.ps2.mouse_buffer;
+  while (todo.length && buf.length <= 16) {
+    const t = todo[0];
+    if (t.home) { pc.bus.send('mouse-delta', [-120, 120]); if (!--t.home) { gx = gy = 0; todo.shift(); } continue; }
+    if (gx !== t.x || gy !== t.y) {
+      const dx = Math.max(-120, Math.min(120, t.x - gx)), dy = Math.max(-120, Math.min(120, t.y - gy));
+      pc.bus.send('mouse-delta', [dx, -dy]); gx += dx; gy += dy; continue;
+    }
+    if (t.btn) pc.bus.send('mouse-click', t.btn);
+    todo.shift();
+  }
+}
+setInterval(() => { if (todo.length) pump(); }, 4);
+/* Pushing into the top-left corner re-aligns the two pointers if they ever drift. */
+const home = () => { todo.push({ home: 9 }); follow(); };
+const click = () => { todo.push({ x: tx, y: ty, btn: btn.slice() }); pump(); };
+stage.addEventListener('pointerenter', e => { place(e); if (!btn[0]) home(); });
+stage.addEventListener('pointermove', e => { place(e); follow(); });
+stage.addEventListener('pointerdown', e => {
+  e.preventDefault(); stage.setPointerCapture(e.pointerId);
+  if (document.activeElement !== $('kbd')) stage.focus({ preventScroll: true });
+  place(e); btn = [e.button === 0, e.button === 1, e.button === 2]; click();
+});
+const release = e => { place(e); btn = [false, false, false]; click(); };
+stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('wheel', e => { if (!focused || !live) return; e.preventDefault(); pc.bus.send('mouse-wheel', [Math.sign(e.deltaY) * -1, 0]); }, { passive: false });
+
+/* Keyboard goes to the OS only while its screen has focus, so the page stays usable. */
+stage.addEventListener('focusin', () => { focused = true; if (pc) pc.keyboard_set_enabled(true); });
+stage.addEventListener('focusout', () => { focused = false; if (pc) pc.keyboard_set_enabled(false); });
+$('kbd').addEventListener('input', e => {
+  const t = e.data ?? (e.inputType === 'deleteContentBackward' ? '\b' : e.inputType === 'insertLineBreak' ? '\n' : '');
+  if (t && pc) pc.keyboard_send_text(t);
+  e.target.value = ' ';
+});
+$('keys').onclick = () => $('kbd').focus();
+$('restart').onclick = () => { if (!pc) return; live = false; msg.textContent = 'Restarting'; cover.classList.remove('gone'); pc.restart(); stage.focus({ preventScroll: true }); };
+$('full').onclick = () => { if (stage.requestFullscreen) stage.requestFullscreen().then(() => stage.focus()); else fail('This browser does not support full screen here. Reload to continue.'); };
+if (!stage.requestFullscreen) $('full').hidden = true;
+</script>
+</body>
+</html>
