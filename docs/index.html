@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NovaOS, live in your browser</title>
-<meta name="description" content="A 32-bit operating system written from scratch in C and assembly. Boot it right here.">
-<meta property="og:title" content="NovaOS, live in your browser">
-<meta property="og:description" content="A 32-bit operating system written from scratch in C and assembly. Boot it right here.">
+<title>NEURIX, live in your browser</title>
+<meta name="description" content="A 32-bit operating system written from scratch in Java. Boot it right here.">
+<meta property="og:title" content="NEURIX, live in your browser">
+<meta property="og:description" content="A 32-bit operating system written from scratch in Java. Boot it right here.">
 <meta property="og:image" content="desktop.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 1Q26 22 47 24Q26 26 24 47Q22 26 1 24Q22 22 24 1' fill='%23f6c177'/%3E%3C/svg%3E">
 <style>
@@ -45,8 +45,8 @@
 <body>
 <main>
   <header>
-    <h1><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 1Q26 22 47 24Q26 26 24 47Q22 26 1 24Q22 22 24 1" fill="#f6c177"/></svg>NovaOS</h1>
-    <p>An operating system written from scratch in C and assembly.</p>
+    <h1><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 1Q26 22 47 24Q26 26 24 47Q22 26 1 24Q22 22 24 1" fill="#f6c177"/></svg>NEURIX</h1>
+    <p>An operating system written from scratch in Java.</p>
     <nav>
       <button id="keys">Keyboard</button>
       <button id="restart">Restart</button>
@@ -54,7 +54,7 @@
       <a class="btn" href="https://github.com/NITHIN205/NEURIX">Source code</a>
     </nav>
   </header>
-  <div id="stage" tabindex="0" aria-label="NovaOS screen. Click it, then type to use the terminal.">
+  <div id="stage" tabindex="0" aria-label="NEURIX screen. Click it, then type to use the terminal.">
     <div id="screen"><div></div><canvas></canvas></div>
     <input id="kbd" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-hidden="true">
     <div id="cover" role="status">
@@ -66,10 +66,11 @@
     <h2>Things to try</h2>
     <div><code>info</code>See what it is running on</div>
     <div><code>help</code>List every command</div>
+    <div><code>oops</code>Watch Java catch a null reference</div>
     <div><code>spawn</code>Hog the CPU, then watch System Monitor</div>
     <div><code>crash</code>See the crash screen; any key restarts it</div>
   </section>
-  <footer>This is the real system, not a mock-up: your browser emulates a PC and boots the same disk image you can build from the source. Emulation by <a href="https://github.com/copy/v86">v86</a>.</footer>
+  <footer>This is the real system, not a mock-up: your browser emulates a PC and boots the same disk image you can build from the source. The Java is compiled ahead of time to machine code, with a small assembly and C layer to start it. Emulation by <a href="https://github.com/copy/v86">v86</a>.</footer>
 </main>
 <script src="os/libv86.js"></script>
 <script>
